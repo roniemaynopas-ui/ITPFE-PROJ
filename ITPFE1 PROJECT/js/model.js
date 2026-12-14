@@ -40,7 +40,7 @@ const initialLodges = [
     municipality: "Laurel",
     province: "Batangas",
     image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85",
-    description: "A peaceful lakeside home with wide-open views of Taal. Gather for dinner on the terrace, spend the day exploring nearby trails, and end the evening under a sky full of stars.",
+    description: "A Peaceful lakeside Home with wide-Open views of Taal. Gather for dinner on the terrace, spend the day exploring nearby trails, and end the evening under a sky full of stars.",
     amenities: ["Lake view", "Pool", "Kitchen", "Wi-Fi", "BBQ grill"]
   },
   {
@@ -61,7 +61,7 @@ const initialLodges = [
     municipality: "El Nido",
     province: "Palawan",
     image: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=85",
-    description: "A bright coastal hideaway just steps from the water. Start your day with coffee and sea air, then set off for island hopping, hidden lagoons, and unforgettable sunsets.",
+    description: "A bright coastal Hideaway just steps from the Water. Start your day with coffee and sea air, then set off for island hopping, hidden lagoons, and unforgettable sunsets.",
     amenities: ["Beach access", "Sea view", "Kitchen", "Air conditioning", "Airport transfer"]
   },
   {
@@ -82,7 +82,7 @@ const initialLodges = [
     municipality: "Tanay",
     province: "Rizal",
     image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1200&q=85",
-    description: "Trade city noise for mountain mornings at this modern cabin in the clouds. A generous deck, cozy interiors, and scenic hikes make it easy to settle into the slower pace.",
+    description: "Trade city Noise for Mountain Mornings at this Modern cabin in the clouds. A generous deck, cozy interiors, and scenic hikes make it easy to settle into the slower pace.",
     amenities: ["Mountain view", "Kitchen", "Free parking", "Fire pit", "Pet friendly"]
   },
   {
@@ -103,7 +103,7 @@ const initialLodges = [
     municipality: "General Luna",
     province: "Surigao del Norte",
     image: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=85",
-    description: "An easygoing island stay with thoughtful comforts and room to recharge after a day in the surf. Local cafes and the beach are an easy stroll away.",
+    description: "An easygoing island Stay with thoughtful comforts and room to recharge after a day in the surf. Local cafes and the beach are an easy stroll away.",
     amenities: ["Near the beach", "Wi-Fi", "Air conditioning", "Garden", "Surfboard rental"]
   },
   {
