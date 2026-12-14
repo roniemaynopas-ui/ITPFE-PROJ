@@ -2,7 +2,7 @@ import View from "./View.js";
 
 export default class DetailsView extends View {
   template({ lodge, favorite = false, canFavorite = true }) {
-    if (!lodge) return `<div class="empty-state"><h2>We couldn’t find that stay.</h2><a class="button button-primary" href="#/explore">Explore lodges</a></div>`;
+    if (!lodge) return `<div class="empty-state"><h2>We couldn’t find that stay.</h2><a class="button button-primary" href="#/explore">Explore Lodges</a></div>`;
     const e = View.escape;
     return `
       <div class="details-back"><a class="text-link" href="#/explore">← &nbsp; Back to stays</a></div>
