@@ -47,6 +47,8 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
 .button-primary:disabled { opacity: .48; cursor: not-allowed; transform: none; }
 .button-secondary { color: var(--blue); background: #f1f6ff; border: 1px solid #e1ebff; }
 .button-secondary:hover { background: #e8f0ff; }
+.button-danger { color: #b42318; background: #fff3f1; border: 1px solid #f4d0cb; }
+.button-danger:hover { background: #ffe6e2; }
 .button-white { color: var(--blue); background: #fff; }
 .button-quiet { min-height: 40px; padding: 0 10px; color: #69788c; background: transparent; }
 .button-full { width: 100%; }
@@ -411,6 +413,7 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
 .location-admin-card .admin-form-footer { grid-column: span 5; }
 .booking-record { margin: 0 auto 13px; }
 .role-list { width: min(1000px, calc(100% - 56px)); margin: 0 auto 65px; }
+.booking-page-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .booking-record .role-record-main > p { margin-bottom: 5px; }
 .role-record { display: flex; align-items: center; gap: 15px; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
 .role-record > img { flex: 0 0 100px; width: 100px; height: 80px; border-radius: 8px; object-fit: cover; }
@@ -447,6 +450,7 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
   .admin-span-two, .location-admin-card .admin-form-footer { grid-column: span 2; }
   .admin-table { min-width: 730px; }
   .role-list { width: calc(100% - 36px); }
+  .booking-page-actions { width: 100%; }
   .role-record { align-items: start; gap: 10px; padding: 10px; }
   .role-record > img { flex-basis: 65px; width: 65px; height: 61px; }
   .role-record-side { align-items: end; }

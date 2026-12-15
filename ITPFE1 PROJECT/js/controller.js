@@ -221,6 +221,22 @@ class Controller {
         this.notify(error.message);
       }
     }
+    if (name === "delete-booking" && window.confirm("Permanently delete this booking? This cannot be undone.")) {
+      try {
+        this.model.deleteReservation(action.dataset.id);
+        this.go("bookings", "Booking deleted.");
+      } catch (error) {
+        this.notify(error.message);
+      }
+    }
+    if (name === "delete-all-bookings" && window.confirm(`Permanently delete all ${action.dataset.count} of your bookings? This cannot be undone.`)) {
+      try {
+        const deletedCount = this.model.deleteAllReservations();
+        this.go("bookings", `${deletedCount} ${deletedCount === 1 ? "booking" : "bookings"} deleted.`);
+      } catch (error) {
+        this.notify(error.message);
+      }
+    }
     if (name === "delete-lodge" && window.confirm("Delete this lodge listing? Existing bookings will remain in booking history.")) {
       try {
         this.model.deleteLodge(action.dataset.id);

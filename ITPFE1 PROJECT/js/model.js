@@ -381,6 +381,24 @@ export default class Model {
     return { ...reservation };
   }
 
+  deleteReservation(reservationId) {
+    const user = this.requireGuest();
+    const index = this.state.reservations.findIndex(item => item.id === reservationId && item.guestEmail === user.email);
+    if (index < 0) throw new Error("That booking was not found in your account.");
+    const [reservation] = this.state.reservations.splice(index, 1);
+    this.save();
+    return { ...reservation };
+  }
+
+  deleteAllReservations() {
+    const user = this.requireGuest();
+    const previousCount = this.state.reservations.length;
+    this.state.reservations = this.state.reservations.filter(item => item.guestEmail !== user.email);
+    const deletedCount = previousCount - this.state.reservations.length;
+    if (deletedCount > 0) this.save();
+    return deletedCount;
+  }
+
   getAdminSummary() {
     this.requireAdmin();
     const bookings = this.state.reservations;
