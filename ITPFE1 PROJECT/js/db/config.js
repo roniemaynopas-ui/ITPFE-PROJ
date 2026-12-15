@@ -1,8 +1,9 @@
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "lodgefinder-8627a.firebaseapp.com",
-  projectId: "lodgefinder-8627a",
-  storageBucket: "lodgefinder-8627a.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBIv047koqqghrznVMy2xPkJIE0M70zCeA",
+  authDomain: "lodge-finder-573e6.firebaseapp.com",
+  projectId: "lodgefinder-573e6",
+  storageBucket: "lodgefinder-573e6.firebasestorage.app",
+  messagingSenderId: "365664017300",
+  appId: "1:365664017300:web:134568477f99f78835cd81",
+  measurementId: "G-HC69V5S24J"
 };
