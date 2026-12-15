@@ -1,3 +1,20 @@
+import { db } from "./db/connection.js";
+import {
+  collection, getDocs, addDoc, doc, setDoc, deleteDoc, updateDoc
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+Halimbawa ng pagbasa at pagsulat (CRUD):
+// basahin lahat ng lodges
+export async function getLodgesFromDb() {
+  const snap = await getDocs(collection(db, "lodges"));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// magdagdag ng lodge
+export async function addLodgeToDb(data) {
+  const ref = await addDoc(collection(db, "lodges"), data);
+  return ref.id;
+}
+
 const STORAGE_KEY = "lodgefinder-data-v1";
 
 const initialLodges = [
