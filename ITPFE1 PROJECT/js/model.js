@@ -1,230 +1,129 @@
-import { db } from "./db/connection.js";
-import {
-  collection, getDocs, addDoc, doc, setDoc, deleteDoc, updateDoc
-} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
-//Halimbawa ng pagbasa at pagsulat (CRUD):
-// basahin lahat ng lodges
-export async function getLodgesFromDb() {
-  const snap = await getDocs(collection(db, "lodges"));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-}
+import { supabase } from "./db/connection.js";
 
-// magdagdag ng lodge
-export async function addLodgeToDb(data) {
-  const ref = await addDoc(collection(db, "lodges"), data);
-  return ref.id;
-}
-
-const STORAGE_KEY = "lodgefinder-data-v1";
-
-const initialLodges = [
-  {
-    id: "pine-haven",
-    name: "Pine Haven Retreat",
-    location: "Baguio City, Benguet",
-    region: "Luzon",
-    price: 3850,
-    rating: 4.92,
-    reviews: 128,
-    guests: 4,
-    bedrooms: 2,
-    baths: 1,
-    type: "Cabin",
-    status: "available",
-    coordinates: [16.4023, 120.596],
-    city: "Baguio City",
-    municipality: "Baguio City",
-    province: "Benguet",
-    image: "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=85",
-    description: "Wake up among the pines in this warm, thoughtfully designed hideaway. Enjoy slow mornings on the deck, crisp mountain air, and the best of Baguio just a short drive away.",
-    amenities: ["Mountain view", "Kitchen", "Wi-Fi", "Free parking", "Fireplace"]
-  },
-  {
-    id: "twin-lakes",
-    name: "The Lakehouse at Twin Lakes",
-    location: "Laurel, Batangas",
-    region: "Luzon",
-    price: 6200,
-    rating: 4.88,
-    reviews: 96,
-    guests: 6,
-    bedrooms: 3,
-    baths: 2,
-    type: "Villa",
-    status: "available",
-    coordinates: [14.1022, 120.9078],
-    city: "Laurel",
-    municipality: "Laurel",
-    province: "Batangas",
-    image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85",
-    description: "A Peaceful lakeside Home with wide-Open views of Taal. Gather for dinner on the terrace, spend the day exploring nearby trails, and end the evening under a sky full of stars.",
-    amenities: ["Lake view", "Pool", "Kitchen", "Wi-Fi", "BBQ grill"]
-  },
-  {
-    id: "cove-house",
-    name: "Cove House El Nido",
-    location: "El Nido, Palawan",
-    region: "Visayas & Islands",
-    price: 7900,
-    rating: 4.97,
-    reviews: 214,
-    guests: 4,
-    bedrooms: 2,
-    baths: 2,
-    type: "Beach house",
-    status: "available",
-    coordinates: [11.1956, 119.402],
-    city: "El Nido",
-    municipality: "El Nido",
-    province: "Palawan",
-    image: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=85",
-    description: "A bright coastal Hideaway just steps from the Water. Start your day with coffee and sea air, then set off for island hopping, hidden lagoons, and unforgettable sunsets.",
-    amenities: ["Beach access", "Sea view", "Kitchen", "Air conditioning", "Airport transfer"]
-  },
-  {
-    id: "sierra-cabin",
-    name: "Sierra Cabin",
-    location: "Tanay, Rizal",
-    region: "Luzon",
-    price: 4500,
-    rating: 4.83,
-    reviews: 75,
-    guests: 5,
-    bedrooms: 2,
-    baths: 1,
-    type: "Cabin",
-    status: "available",
-    coordinates: [14.4974, 121.2852],
-    city: "Tanay",
-    municipality: "Tanay",
-    province: "Rizal",
-    image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1200&q=85",
-    description: "Trade city Noise for Mountain Mornings at this Modern cabin in the clouds. A generous deck, cozy interiors, and scenic hikes make it easy to settle into the slower pace.",
-    amenities: ["Mountain view", "Kitchen", "Free parking", "Fire pit", "Pet friendly"]
-  },
-  {
-    id: "siargao-slow",
-    name: "Slow Tide Surf Lodge",
-    location: "General Luna, Siargao",
-    region: "Visayas & Islands",
-    price: 5200,
-    rating: 4.9,
-    reviews: 143,
-    guests: 3,
-    bedrooms: 1,
-    baths: 1,
-    type: "Lodge",
-    status: "available",
-    coordinates: [9.7972, 126.158],
-    city: "General Luna",
-    municipality: "General Luna",
-    province: "Surigao del Norte",
-    image: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=85",
-    description: "An easygoing island Stay with thoughtful comforts and room to recharge after a day in the surf. Local cafes and the beach are an easy stroll away.",
-    amenities: ["Near the beach", "Wi-Fi", "Air conditioning", "Garden", "Surfboard rental"]
-  },
-  {
-    id: "cebu-garden",
-    name: "Casa Verde Garden Stay",
-    location: "Moalboal, Cebu",
-    region: "Visayas & Islands",
-    price: 3100,
-    rating: 4.79,
-    reviews: 61,
-    guests: 2,
-    bedrooms: 1,
-    baths: 1,
-    type: "Guesthouse",
-    status: "available",
-    coordinates: [9.9433, 123.3997],
-    city: "Moalboal",
-    municipality: "Moalboal",
-    province: "Cebu",
-    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=85",
-    description: "A calm, leafy guesthouse close to Moalboal's famous shore. Spend your days snorkeling, discovering waterfalls, or simply unwinding in the garden.",
-    amenities: ["Garden", "Wi-Fi", "Air conditioning", "Free parking", "Breakfast"]
-  }
-];
-
-function makeInitialState() {
+function mapLodge(row) {
+  if (!row) return null;
   return {
-    lodges: initialLodges,
-    users: [],
-    currentUser: null,
-    favorites: {},
-    reservations: [],
-    nextLodgeId: 1
+    id: row.id,
+    name: row.name,
+    location: row.location || "",
+    region: row.region,
+    price: Number(row.price),
+    rating: Number(row.rating ?? 0),
+    reviews: Number(row.reviews ?? 0),
+    guests: Number(row.guests),
+    bedrooms: Number(row.bedrooms),
+    baths: Number(row.baths),
+    type: row.type || "Lodge",
+    status: row.status || "available",
+    coordinates: Array.isArray(row.coordinates) && row.coordinates.length === 2
+      ? row.coordinates
+      : [null, null],
+    city: row.city || "",
+    municipality: row.municipality || "",
+    province: row.province || "",
+    image: row.image || "",
+    description: row.description || "",
+    amenities: Array.isArray(row.amenities) ? row.amenities : []
   };
 }
 
-async function passwordDigest(password) {
-  const bytes = new TextEncoder().encode(password);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+function mapReservation(row, lodgeById = new Map()) {
+  const lodge = (row.lodge_id && lodgeById.get(row.lodge_id)) || row.lodge_snapshot || null;
+  return {
+    id: row.id,
+    lodgeId: row.lodge_id,
+    guestEmail: row.guest_email,
+    guestName: row.guest_name,
+    checkIn: row.check_in,
+    checkOut: row.check_out,
+    guests: Number(row.guests),
+    nights: Number(row.nights),
+    subtotal: Number(row.subtotal),
+    serviceFee: Number(row.service_fee),
+    total: Number(row.total),
+    status: row.status,
+    lodgeSnapshot: row.lodge_snapshot || null,
+    createdAt: row.created_at,
+    lodge: lodge ? mapLodge(lodge) : null
+  };
 }
 
 export default class Model {
-  constructor(storage = globalThis.localStorage) {
-    this.storage = storage;
-    const saved = this.storage.getItem(STORAGE_KEY);
-    this.state = saved === null ? makeInitialState() : JSON.parse(saved);
-    this.migrateState();
-    this.save();
-    this.adminSetup = this.ensureDefaultAdmin();
+  constructor() {
+    this.currentUser = null;
+    this.ready = false;
   }
 
-  migrateState() {
-    this.state.lodges ||= initialLodges.map(lodge => ({ ...lodge, amenities: [...lodge.amenities], coordinates: [...lodge.coordinates] }));
-    this.state.users ||= [];
-    this.state.favorites ||= {};
-    this.state.reservations ||= [];
-    this.state.nextLodgeId ||= 1;
-    this.state.lodges.forEach(lodge => {
-      lodge.status ||= "available";
-      lodge.coordinates ||= [0, 0];
-      lodge.amenities ||= [];
-      lodge.city ||= lodge.location || "";
-      lodge.municipality ||= lodge.city;
-      lodge.province ||= "";
-    });
-    this.state.users.forEach(user => {
-      user.role = user.email === "admin@lodgefinder.com" ? "admin" : (user.role === "admin" ? "admin" : "guest");
-      user.location ||= "";
-    });
-    this.state.reservations.forEach(reservation => {
-      reservation.status ||= "approved";
-      reservation.guestName ||= this.state.users.find(user => user.email === reservation.guestEmail)?.name || reservation.guestEmail;
-      reservation.lodgeSnapshot ||= this.state.lodges.find(lodge => lodge.id === reservation.lodgeId) || null;
-    });
+  async init() {
+    await this.loadCurrentUser();
+    this.ready = true;
   }
 
-  async ensureDefaultAdmin() {
-    const email = "admin@lodgefinder.com";
-    let admin = this.state.users.find(user => user.email === email);
-    if (!admin) {
-      admin = {
-        name: "LodgeFinder Admin",
-        email,
-        passwordHash: await passwordDigest("Admin123!"),
-        role: "admin",
-        location: ""
-      };
-      this.state.users.push(admin);
-    } else {
-      admin.role = "admin";
-      admin.passwordHash = await passwordDigest("Admin123!");
+  async loadCurrentUser() {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw new Error(sessionError.message);
+    if (!session?.user) {
+      this.currentUser = null;
+      return null;
     }
-    this.save();
+
+    const authUser = session.user;
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, name, email, location, role")
+      .eq("id", authUser.id)
+      .maybeSingle();
+
+    if (profileError) throw new Error(profileError.message);
+
+    if (profile) {
+      this.currentUser = {
+        id: profile.id,
+        name: profile.name,
+        email: profile.email,
+        location: profile.location || "",
+        role: profile.role || "guest"
+      };
+      return this.getCurrentUser();
+    }
+
+    // Create missing profile row on first sign-in (e.g. after email confirmation)
+    const fallbackName = authUser.user_metadata?.name?.trim()
+      || authUser.email?.split("@")[0]
+      || "Guest";
+    const { data: created, error: insertError } = await supabase
+      .from("profiles")
+      .insert({
+        id: authUser.id,
+        name: fallbackName,
+        email: authUser.email.toLowerCase(),
+        location: "",
+        role: "guest"
+      })
+      .select("id, name, email, location, role")
+      .single();
+
+    if (insertError) throw new Error(insertError.message);
+    this.currentUser = {
+      id: created.id,
+      name: created.name,
+      email: created.email,
+      location: created.location || "",
+      role: created.role || "guest"
+    };
+    return this.getCurrentUser();
   }
 
-  currentAccount() {
-    return this.state.users.find(user => user.email === this.state.currentUser) || null;
+  getCurrentUser() {
+    return this.currentUser ? { ...this.currentUser } : null;
   }
 
   requireRole(role) {
-    const user = this.currentAccount();
+    const user = this.currentUser;
     if (!user || user.role !== role) {
-      throw new Error(role === "admin" ? "Unauthorized access. An admin account is required." : "This action is only available to guest accounts.");
+      throw new Error(role === "admin"
+        ? "Unauthorized access. An admin account is required."
+        : "This action is only available to guest accounts.");
     }
     return user;
   }
@@ -237,112 +136,189 @@ export default class Model {
     return this.requireRole("guest");
   }
 
-  save() {
-    this.storage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-  }
-
-  copyLodge(lodge) {
-    return lodge ? { ...lodge, amenities: [...lodge.amenities], coordinates: [...lodge.coordinates] } : null;
-  }
-
-  getLodges({ includeUnavailable = false } = {}) {
+  async getLodges({ includeUnavailable = false } = {}) {
     if (includeUnavailable) this.requireAdmin();
-    const lodges = includeUnavailable ? this.state.lodges : this.state.lodges.filter(lodge => lodge.status === "available");
-    return lodges.map(lodge => this.copyLodge(lodge));
+    let query = supabase
+      .from("lodges")
+      .select("*")
+      .order("created_at", { ascending: true });
+
+    if (!includeUnavailable) {
+      query = query.eq("status", "available");
+    }
+
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return (data || []).map(mapLodge);
   }
 
-  getLodge(id, { includeUnavailable = false } = {}) {
+  async getLodge(id, { includeUnavailable = false } = {}) {
+    if (!id) return null;
     if (includeUnavailable) this.requireAdmin();
-    const lodge = this.state.lodges.find(item => item.id === id);
-    if (lodge && !includeUnavailable && lodge.status !== "available") return null;
-    return this.copyLodge(lodge);
-  }
 
-  getCurrentUser() {
-    if (!this.state.currentUser) return null;
-    const user = this.state.users.find(item => item.email === this.state.currentUser);
-    return user ? { name: user.name, email: user.email, location: user.location || "", role: user.role } : null;
+    let query = supabase
+      .from("lodges")
+      .select("*")
+      .eq("id", id);
+
+    if (!includeUnavailable) {
+      query = query.eq("status", "available");
+    }
+
+    const { data, error } = await query.maybeSingle();
+    if (error) throw new Error(error.message);
+    return mapLodge(data);
   }
 
   async register({ name, email, password }) {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (normalizedEmail === "admin@lodgefinder.com") {
-      throw new Error("That email address is reserved for the LodgeFinder admin demo account.");
-    }
-    if (this.state.users.some(user => user.email === normalizedEmail)) {
-      throw new Error("An account with this email already exists.");
-    }
-    if (!name?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || password.length < 6) {
+    const normalizedEmail = (email || "").trim().toLowerCase();
+    if (!name?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || (password || "").length < 6) {
       throw new Error("Enter a name, valid email address, and password with at least 6 characters.");
     }
-    this.state.users.push({
-      name: name.trim(),
+
+    const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
-      passwordHash: await passwordDigest(password),
-      location: "",
-      role: "guest"
+      password,
+      options: { data: { name: name.trim() } }
     });
-    this.state.currentUser = normalizedEmail;
-    this.state.favorites[normalizedEmail] = this.state.favorites[normalizedEmail] || [];
-    this.save();
+    if (error) throw new Error(error.message);
+
+    if (!data.session) {
+      throw new Error("Account created! Please check your email to confirm your address before signing in.");
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .upsert({
+        id: data.user.id,
+        name: name.trim(),
+        email: normalizedEmail,
+        location: "",
+        role: "guest"
+      })
+      .select("id, name, email, location, role")
+      .single();
+
+    if (profileError) throw new Error(profileError.message);
+
+    this.currentUser = {
+      id: profile.id,
+      name: profile.name,
+      email: profile.email,
+      location: profile.location || "",
+      role: profile.role || "guest"
+    };
     return this.getCurrentUser();
   }
 
   async login({ email, password }) {
-    await this.adminSetup;
-    const normalizedEmail = email.trim().toLowerCase();
-    const user = this.state.users.find(item => item.email === normalizedEmail);
-    if (!user || user.passwordHash !== await passwordDigest(password)) {
+    const normalizedEmail = (email || "").trim().toLowerCase();
+    if (!normalizedEmail || !password) {
+      throw new Error("Enter your email and password.");
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password
+    });
+    if (error) {
       throw new Error("The email or password is incorrect.");
     }
-    this.state.currentUser = normalizedEmail;
-    this.save();
-    return this.getCurrentUser();
+
+    return await this.loadCurrentUser();
   }
 
-  logout() {
-    this.state.currentUser = null;
-    this.save();
+  async logout() {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error(error.message);
+    this.currentUser = null;
   }
 
-  updateProfile({ name, location }) {
-    const user = this.currentAccount();
+  async updateProfile({ name, location }) {
+    const user = this.currentUser;
     if (!user) throw new Error("Please sign in to update your profile.");
     if (!name?.trim()) throw new Error("Enter a name for your profile.");
-    user.name = name.trim();
-    user.location = location.trim();
-    this.save();
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({
+        name: name.trim(),
+        location: (location || "").trim()
+      })
+      .eq("id", user.id)
+      .select("id, name, email, location, role")
+      .single();
+
+    if (error) throw new Error(error.message);
+    this.currentUser = {
+      id: data.id,
+      name: data.name,
+      email: data.email,
+      location: data.location || "",
+      role: data.role || "guest"
+    };
     return this.getCurrentUser();
   }
 
-  getFavorites() {
-    const email = this.state.currentUser;
-    if (!email) return [];
-    const ids = this.state.favorites[email] || [];
-    return ids.map(id => this.getLodge(id)).filter(Boolean);
+  async getFavorites() {
+    const user = this.currentUser;
+    if (!user || user.role !== "guest") return [];
+
+    const { data, error } = await supabase
+      .from("favorites")
+      .select("lodge_id, lodges(*)")
+      .eq("user_id", user.id);
+
+    if (error) throw new Error(error.message);
+    return (data || [])
+      .map(row => row.lodges)
+      .filter(lodge => lodge && lodge.status === "available")
+      .map(mapLodge);
   }
 
-  isFavorite(id) {
-    const email = this.state.currentUser;
-    return Boolean(email && (this.state.favorites[email] || []).includes(id));
+  async isFavorite(lodgeId) {
+    const user = this.currentUser;
+    if (!user || !lodgeId) return false;
+
+    const { data, error } = await supabase
+      .from("favorites")
+      .select("lodge_id")
+      .eq("user_id", user.id)
+      .eq("lodge_id", lodgeId)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return Boolean(data);
   }
 
-  toggleFavorite(id) {
+  async toggleFavorite(lodgeId) {
     const user = this.requireGuest();
-    const email = user.email;
-    if (!this.getLodge(id)) throw new Error("This lodge is not available.");
-    const current = this.state.favorites[email] || [];
-    this.state.favorites[email] = current.includes(id)
-      ? current.filter(item => item !== id)
-      : [...current, id];
-    this.save();
-    return this.state.favorites[email].includes(id);
+    const lodge = await this.getLodge(lodgeId);
+    if (!lodge) throw new Error("This lodge is not available.");
+
+    const alreadyFavorite = await this.isFavorite(lodgeId);
+    if (alreadyFavorite) {
+      const { error } = await supabase
+        .from("favorites")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("lodge_id", lodgeId);
+      if (error) throw new Error(error.message);
+      return false;
+    }
+
+    const { error } = await supabase
+      .from("favorites")
+      .insert({ user_id: user.id, lodge_id: lodgeId });
+    if (error) throw new Error(error.message);
+    return true;
   }
 
-  createReservation({ lodgeId, checkIn, checkOut, guests }) {
+  async createReservation({ lodgeId, checkIn, checkOut, guests }) {
     const account = this.requireGuest();
-    const lodge = this.getLodge(lodgeId);
+    const lodge = await this.getLodge(lodgeId);
     if (!lodge) throw new Error("This lodge is no longer available.");
+
     const start = new Date(`${checkIn}T00:00:00Z`);
     const end = new Date(`${checkOut}T00:00:00Z`);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())
@@ -350,123 +326,182 @@ export default class Model {
       || end.toISOString().slice(0, 10) !== checkOut) {
       throw new Error("Choose valid check-in and check-out dates.");
     }
+
     const nights = Math.round((end - start) / 86400000);
     const guestCount = Number(guests);
-    if (!Number.isInteger(nights) || nights < 1) throw new Error("Choose a check-out date after check-in.");
-    if (checkIn < new Date().toISOString().slice(0, 10)) throw new Error("Choose a check-in date that is today or later.");
+    if (!Number.isInteger(nights) || nights < 1) {
+      throw new Error("Choose a check-out date after check-in.");
+    }
+    if (checkIn < new Date().toISOString().slice(0, 10)) {
+      throw new Error("Choose a check-in date that is today or later.");
+    }
     if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > lodge.guests) {
       throw new Error(`Choose between 1 and ${lodge.guests} guests.`);
     }
+
     const subtotal = lodge.price * nights;
     const serviceFee = Math.round(subtotal * 0.1);
-    const reservation = {
-      id: `res-${Date.now()}`,
-      lodgeId,
-      guestEmail: account.email,
-      guestName: account.name,
-      checkIn,
-      checkOut,
-      guests: guestCount,
-      nights,
-      subtotal,
-      serviceFee,
-      total: subtotal + serviceFee,
-      status: "pending",
-      lodgeSnapshot: lodge,
-      createdAt: new Date().toISOString()
-    };
-    this.state.reservations.push(reservation);
-    this.save();
-    return { ...reservation, lodge };
+    const total = subtotal + serviceFee;
+
+    const { data, error } = await supabase
+      .from("reservations")
+      .insert({
+        lodge_id: lodgeId,
+        user_id: account.id,
+        guest_email: account.email,
+        guest_name: account.name,
+        check_in: checkIn,
+        check_out: checkOut,
+        guests: guestCount,
+        nights,
+        subtotal,
+        service_fee: serviceFee,
+        total,
+        status: "pending",
+        lodge_snapshot: lodge
+      })
+      .select("*")
+      .single();
+
+    if (error) throw new Error(error.message);
+    return mapReservation(data, new Map([[lodge.id, lodge]]));
   }
 
-  getReservations() {
+  async getReservations() {
     const user = this.requireGuest();
-    return this.state.reservations
-      .filter(item => item.guestEmail === user.email)
-      .map(item => ({ ...item, lodge: this.copyLodge(this.state.lodges.find(lodge => lodge.id === item.lodgeId) || item.lodgeSnapshot) }))
-      .reverse();
+    const [{ data: reservations, error: resError }, { data: lodges, error: lodgeError }] = await Promise.all([
+      supabase
+        .from("reservations")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase.from("lodges").select("*")
+    ]);
+
+    if (resError) throw new Error(resError.message);
+    if (lodgeError) throw new Error(lodgeError.message);
+
+    const lodgeById = new Map((lodges || []).map(lodge => [lodge.id, lodge]));
+    return (reservations || []).map(row => mapReservation(row, lodgeById));
   }
 
-  cancelReservation(reservationId) {
+  async cancelReservation(reservationId) {
     const user = this.requireGuest();
-    const reservation = this.state.reservations.find(item => item.id === reservationId && item.guestEmail === user.email);
-    if (!reservation) throw new Error("That booking was not found in your account.");
-    if (reservation.status !== "pending") throw new Error("Only pending booking requests can be cancelled.");
-    reservation.status = "cancelled";
-    this.save();
-    return { ...reservation };
+    const { data: existing, error: fetchError } = await supabase
+      .from("reservations")
+      .select("*")
+      .eq("id", reservationId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (fetchError) throw new Error(fetchError.message);
+    if (!existing) throw new Error("That booking was not found in your account.");
+    if (existing.status !== "pending") throw new Error("Only pending booking requests can be cancelled.");
+
+    const { data, error } = await supabase
+      .from("reservations")
+      .update({ status: "cancelled" })
+      .eq("id", reservationId)
+      .eq("user_id", user.id)
+      .select("*")
+      .single();
+
+    if (error) throw new Error(error.message);
+    return mapReservation(data);
   }
 
-  deleteReservation(reservationId) {
+  async deleteReservation(reservationId) {
     const user = this.requireGuest();
-    const index = this.state.reservations.findIndex(item => item.id === reservationId && item.guestEmail === user.email);
-    if (index < 0) throw new Error("That booking was not found in your account.");
-    const [reservation] = this.state.reservations.splice(index, 1);
-    this.save();
-    return { ...reservation };
+    const { data, error } = await supabase
+      .from("reservations")
+      .delete()
+      .eq("id", reservationId)
+      .eq("user_id", user.id)
+      .select("*")
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("That booking was not found in your account.");
+    return mapReservation(data);
   }
 
-  deleteAllReservations() {
+  async deleteAllReservations() {
     const user = this.requireGuest();
-    const previousCount = this.state.reservations.length;
-    this.state.reservations = this.state.reservations.filter(item => item.guestEmail !== user.email);
-    const deletedCount = previousCount - this.state.reservations.length;
-    if (deletedCount > 0) this.save();
-    return deletedCount;
+    const { data, error } = await supabase
+      .from("reservations")
+      .delete()
+      .eq("user_id", user.id)
+      .select("id");
+
+    if (error) throw new Error(error.message);
+    return (data || []).length;
   }
 
-  getAdminSummary() {
+  async getAdminSummary() {
     this.requireAdmin();
-    const bookings = this.state.reservations;
+    const [{ data: lodges, error: lodgeError }, { data: bookings, error: bookingError }] = await Promise.all([
+      supabase.from("lodges").select("status"),
+      supabase.from("reservations").select("status")
+    ]);
+
+    if (lodgeError) throw new Error(lodgeError.message);
+    if (bookingError) throw new Error(bookingError.message);
+
+    const lodgeRows = lodges || [];
+    const bookingRows = bookings || [];
     return {
-      lodges: this.state.lodges.length,
-      availableLodges: this.state.lodges.filter(lodge => lodge.status === "available").length,
-      unavailableLodges: this.state.lodges.filter(lodge => lodge.status !== "available").length,
-      bookings: bookings.length,
-      pendingBookings: bookings.filter(item => item.status === "pending").length,
-      approvedBookings: bookings.filter(item => item.status === "approved").length,
-      rejectedBookings: bookings.filter(item => item.status === "rejected").length
+      lodges: lodgeRows.length,
+      availableLodges: lodgeRows.filter(lodge => lodge.status === "available").length,
+      unavailableLodges: lodgeRows.filter(lodge => lodge.status !== "available").length,
+      bookings: bookingRows.length,
+      pendingBookings: bookingRows.filter(item => item.status === "pending").length,
+      approvedBookings: bookingRows.filter(item => item.status === "approved").length,
+      rejectedBookings: bookingRows.filter(item => item.status === "rejected").length
     };
   }
 
-  getAllReservations() {
+  async getAllReservations() {
     this.requireAdmin();
-    return this.state.reservations.map(item => ({
-      ...item,
-      lodge: this.copyLodge(this.state.lodges.find(lodge => lodge.id === item.lodgeId) || item.lodgeSnapshot)
-    })).reverse();
+    const [{ data: reservations, error: resError }, { data: lodges, error: lodgeError }] = await Promise.all([
+      supabase
+        .from("reservations")
+        .select("*")
+        .order("created_at", { ascending: false }),
+      supabase.from("lodges").select("*")
+    ]);
+
+    if (resError) throw new Error(resError.message);
+    if (lodgeError) throw new Error(lodgeError.message);
+
+    const lodgeById = new Map((lodges || []).map(lodge => [lodge.id, lodge]));
+    return (reservations || []).map(row => mapReservation(row, lodgeById));
   }
 
-  updateReservationStatus(reservationId, status) {
+  async updateReservationStatus(reservationId, status) {
     this.requireAdmin();
-    if (!["approved", "rejected"].includes(status)) throw new Error("Choose an approved or rejected status.");
-    const reservation = this.state.reservations.find(item => item.id === reservationId);
-    if (!reservation) throw new Error("Booking request not found.");
-    if (reservation.status !== "pending") throw new Error("Only pending booking requests can be reviewed.");
-    reservation.status = status;
-    this.save();
-    return { ...reservation };
-  }
+    if (!["approved", "rejected"].includes(status)) {
+      throw new Error("Choose an approved or rejected status.");
+    }
 
-  addLodge(values) {
-    this.requireAdmin();
-    const lodge = this.validateLodge(values);
-    lodge.id = `lodge-${Date.now()}-${this.state.nextLodgeId++}`;
-    lodge.rating = 0;
-    lodge.reviews = 0;
-    this.state.lodges.push(lodge);
-    this.save();
-    return this.copyLodge(lodge);
-  }
+    const { data: existing, error: fetchError } = await supabase
+      .from("reservations")
+      .select("*")
+      .eq("id", reservationId)
+      .maybeSingle();
 
-  updateLodge(id, values) {
-    this.requireAdmin();
-    const lodge = this.state.lodges.find(item => item.id === id);
-    if (!lodge) throw new Error("Lodge listing not found.");
-    Object.assign(lodge, this.validateLodge(values));
-    this.save();
-    return this.copyLodge(lodge);
+    if (fetchError) throw new Error(fetchError.message);
+    if (!existing) throw new Error("Booking request not found.");
+    if (existing.status !== "pending") throw new Error("Only pending booking requests can be reviewed.");
+
+    const { data, error } = await supabase
+      .from("reservations")
+      .update({ status })
+      .eq("id", reservationId)
+      .select("*")
+      .single();
+
+    if (error) throw new Error(error.message);
+    return mapReservation(data);
   }
 
   validateLodge(values) {
@@ -476,6 +511,7 @@ export default class Model {
     const baths = Number(values.baths);
     const latitude = Number(values.latitude);
     const longitude = Number(values.longitude);
+
     if (!values.name?.trim() || !values.description?.trim() || !values.image?.trim()
       || !values.city?.trim() || !values.municipality?.trim() || !values.province?.trim()) {
       throw new Error("Complete the lodge name, description, photo, and location fields.");
@@ -491,7 +527,10 @@ export default class Model {
     if (!["available", "fully_booked", "unavailable"].includes(values.status)) {
       throw new Error("Choose Available, Fully Booked, or Unavailable.");
     }
-    if (!["Luzon", "Visayas & Islands"].includes(values.region)) throw new Error("Choose a valid region.");
+    if (!["Luzon", "Visayas & Islands"].includes(values.region)) {
+      throw new Error("Choose a valid region.");
+    }
+
     return {
       name: values.name.trim(),
       description: values.description.trim(),
@@ -512,17 +551,54 @@ export default class Model {
     };
   }
 
-  deleteLodge(id) {
+  async addLodge(values) {
     this.requireAdmin();
-    if (!this.state.lodges.some(lodge => lodge.id === id)) throw new Error("Lodge listing not found.");
-    this.state.lodges = this.state.lodges.filter(lodge => lodge.id !== id);
-    this.save();
+    const lodge = this.validateLodge(values);
+    lodge.id = `lodge-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    lodge.rating = 0;
+    lodge.reviews = 0;
+
+    const { data, error } = await supabase
+      .from("lodges")
+      .insert(lodge)
+      .select("*")
+      .single();
+
+    if (error) throw new Error(error.message);
+    return mapLodge(data);
   }
 
-  updateLodgeLocation(id, { city, municipality, province, latitude, longitude }) {
+  async updateLodge(id, values) {
     this.requireAdmin();
-    const lodge = this.state.lodges.find(item => item.id === id);
-    if (!lodge) throw new Error("Lodge listing not found.");
+    const validated = this.validateLodge(values);
+
+    const { data, error } = await supabase
+      .from("lodges")
+      .update(validated)
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("Lodge listing not found.");
+    return mapLodge(data);
+  }
+
+  async deleteLodge(id) {
+    this.requireAdmin();
+    const { data, error } = await supabase
+      .from("lodges")
+      .delete()
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("Lodge listing not found.");
+  }
+
+  async updateLodgeLocation(id, { city, municipality, province, latitude, longitude }) {
+    this.requireAdmin();
     const lat = Number(latitude);
     const lng = Number(longitude);
     if (!city?.trim() || !municipality?.trim() || !province?.trim()
@@ -530,36 +606,63 @@ export default class Model {
       || !Number.isFinite(lng) || lng < -180 || lng > 180) {
       throw new Error("Enter a complete address and valid latitude and longitude.");
     }
-    lodge.city = city.trim();
-    lodge.municipality = municipality.trim();
-    lodge.province = province.trim();
-    lodge.location = `${lodge.city}, ${lodge.province}`;
-    lodge.coordinates = [lat, lng];
-    this.save();
-    return this.copyLodge(lodge);
+
+    const cleanCity = city.trim();
+    const cleanMunicipality = municipality.trim();
+    const cleanProvince = province.trim();
+
+    const { data, error } = await supabase
+      .from("lodges")
+      .update({
+        city: cleanCity,
+        municipality: cleanMunicipality,
+        province: cleanProvince,
+        location: `${cleanCity}, ${cleanProvince}`,
+        coordinates: [lat, lng]
+      })
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("Lodge listing not found.");
+    return mapLodge(data);
   }
 
-  removeLodgeLocation(id) {
+  async removeLodgeLocation(id) {
     this.requireAdmin();
-    const lodge = this.state.lodges.find(item => item.id === id);
-    if (!lodge) throw new Error("Lodge listing not found.");
-    lodge.city = "";
-    lodge.municipality = "";
-    lodge.province = "";
-    lodge.location = "";
-    lodge.coordinates = [null, null];
-    this.save();
+    const { data, error } = await supabase
+      .from("lodges")
+      .update({
+        city: "",
+        municipality: "",
+        province: "",
+        location: "",
+        coordinates: [null, null]
+      })
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("Lodge listing not found.");
   }
 
-  updateLodgeAvailability(id, status) {
+  async updateLodgeAvailability(id, status) {
     this.requireAdmin();
     if (!["available", "fully_booked", "unavailable"].includes(status)) {
       throw new Error("Choose Available, Fully Booked, or Unavailable.");
     }
-    const lodge = this.state.lodges.find(item => item.id === id);
-    if (!lodge) throw new Error("Lodge listing not found.");
-    lodge.status = status;
-    this.save();
-    return this.copyLodge(lodge);
+
+    const { data, error } = await supabase
+      .from("lodges")
+      .update({ status })
+      .eq("id", id)
+      .select("*")
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("Lodge listing not found.");
+    return mapLodge(data);
   }
 }

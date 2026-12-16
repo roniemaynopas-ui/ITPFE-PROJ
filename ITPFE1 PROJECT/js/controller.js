@@ -40,6 +40,7 @@ class Controller {
     this.model = model;
     this.filters = { location: "", region: "", maxPrice: "10000", guests: "" };
     this.flash = "";
+    this.renderSeq = 0;
     this.root.addEventListener("click", event => this.handleClick(event));
     this.root.addEventListener("submit", event => this.handleSubmit(event));
     this.root.addEventListener("reset", event => this.handleReset(event));
@@ -47,7 +48,15 @@ class Controller {
       window.scrollTo(0, 0);
       this.render();
     });
-    this.render();
+  }
+
+  async init() {
+    try {
+      await this.model.init();
+    } catch (error) {
+      this.flash = error.message;
+    }
+    await this.render();
   }
 
   currentRoute() {
@@ -65,7 +74,8 @@ class Controller {
     };
   }
 
-  render() {
+  async render() {
+    const seq = ++this.renderSeq;
     const route = this.currentRoute();
     const user = this.model.getCurrentUser();
     const isAdminRoute = route.name.startsWith("admin-");
@@ -78,21 +88,25 @@ class Controller {
     }
     if ((route.name === "dashboard" && user?.role === "admin")
       || (route.name === "home" && user?.role === "admin")) {
-      this.go("admin");
+      await this.go("admin");
       return;
     }
     if (user && (route.name === "login" || route.name === "signup")) {
-      this.go(user.role === "admin" ? "admin" : "dashboard");
+      await this.go(user.role === "admin" ? "admin" : "dashboard");
       return;
     }
     let lodges = [];
     let favorites = [];
     try {
-      lodges = this.model.getLodges({ includeUnavailable: isAdminRoute });
-      favorites = user?.role === "guest" ? this.model.getFavorites().map(lodge => lodge.id) : [];
+      lodges = await this.model.getLodges({ includeUnavailable: isAdminRoute });
+      if (user?.role === "guest") {
+        const favoriteLodges = await this.model.getFavorites();
+        favorites = favoriteLodges.map(lodge => lodge.id);
+      }
     } catch (error) {
       this.flash = error.message;
     }
+    if (seq !== this.renderSeq) return;
     const guestNavItems = [
       ["dashboard", "Home", "home"],
       ["explore", "Explore Lodges", "explore"],
@@ -128,32 +142,49 @@ class Controller {
     const ViewType = viewTypes[route.name];
     const view = new ViewType(this.root.querySelector("#page"));
     let data = {};
-    if (route.name === "home" || route.name === "dashboard") data = { lodges, favorites };
-    if (route.name === "login" || route.name === "signup") data = {};
-    if (route.name === "explore") {
-      const matching = lodges.filter(lodge => {
-        const search = this.filters.location.trim().toLowerCase();
-        return (!search || `${lodge.name} ${lodge.location} ${lodge.region}`.toLowerCase().includes(search))
-          && (!this.filters.region || lodge.region === this.filters.region)
-          && lodge.price <= Number(this.filters.maxPrice || 10000)
-          && (!this.filters.guests || lodge.guests >= Number(this.filters.guests));
-      });
-      data = { lodges: matching, favorites, filters: this.filters };
+    let loadError = null;
+    try {
+      if (route.name === "home" || route.name === "dashboard") data = { lodges, favorites };
+      if (route.name === "login" || route.name === "signup") data = {};
+      if (route.name === "explore") {
+        const matching = lodges.filter(lodge => {
+          const search = this.filters.location.trim().toLowerCase();
+          return (!search || `${lodge.name} ${lodge.location} ${lodge.region}`.toLowerCase().includes(search))
+            && (!this.filters.region || lodge.region === this.filters.region)
+            && lodge.price <= Number(this.filters.maxPrice || 10000)
+            && (!this.filters.guests || lodge.guests >= Number(this.filters.guests));
+        });
+        data = { lodges: matching, favorites, filters: this.filters };
+      }
+      if (route.name === "map") data = { lodges, favorites };
+      if (route.name === "details") {
+        const [lodge, favorite] = await Promise.all([
+          this.model.getLodge(route.id),
+          this.model.isFavorite(route.id)
+        ]);
+        data = { lodge, favorite, canFavorite: user?.role !== "admin" };
+      }
+      if (route.name === "favorites") data = { lodges: user ? await this.model.getFavorites() : [], signedIn: Boolean(user) };
+      if (route.name === "bookings") data = { bookings: user ? await this.model.getReservations() : [] };
+      if (route.name === "reserve") data = { lodge: await this.model.getLodge(route.id), user };
+      if (route.name === "profile") data = { user, reservations: user?.role === "guest" ? await this.model.getReservations() : [] };
+      if (route.name === "admin-dashboard") data = { user, summary: await this.model.getAdminSummary() };
+      if (route.name === "admin-lodges") {
+        const editId = new URLSearchParams(location.hash.split("?")[1] || "").get("edit");
+        data = { lodges, editing: editId ? await this.model.getLodge(editId, { includeUnavailable: true }) : null };
+      }
+      if (route.name === "admin-locations") data = { lodges };
+      if (route.name === "admin-bookings") data = { bookings: await this.model.getAllReservations() };
+    } catch (error) {
+      loadError = error.message;
+      this.notify(error.message);
     }
-    if (route.name === "map") data = { lodges, favorites };
-    if (route.name === "details") data = { lodge: this.model.getLodge(route.id), favorite: this.model.isFavorite(route.id), canFavorite: user?.role !== "admin" };
-    if (route.name === "favorites") data = { lodges: user ? this.model.getFavorites() : [], signedIn: Boolean(user) };
-    if (route.name === "bookings") data = { bookings: user ? this.model.getReservations() : [] };
-    if (route.name === "reserve") data = { lodge: this.model.getLodge(route.id), user };
-    if (route.name === "profile") data = { user, reservations: user?.role === "guest" ? this.model.getReservations() : [] };
-    if (route.name === "admin-dashboard") data = { user, summary: this.model.getAdminSummary() };
-    if (route.name === "admin-lodges") {
-      const editId = new URLSearchParams(location.hash.split("?")[1] || "").get("edit");
-      data = { lodges, editing: editId ? this.model.getLodge(editId, { includeUnavailable: true }) : null };
+    if (seq !== this.renderSeq) return;
+    if (loadError) {
+      this.root.querySelector("#page").innerHTML = `<div class="empty-state"><span>!</span><h2>Unable to load this page.</h2><p>${View.escape(loadError)}</p></div>`;
+    } else {
+      view.render(data);
     }
-    if (route.name === "admin-locations") data = { lodges };
-    if (route.name === "admin-bookings") data = { bookings: this.model.getAllReservations() };
-    view.render(data);
     if (this.flash) {
       window.setTimeout(() => {
         this.flash = "";
@@ -162,10 +193,10 @@ class Controller {
     }
   }
 
-  go(path, flash = "") {
+  async go(path, flash = "") {
     this.flash = flash;
     const next = `#/${path}`;
-    if (location.hash === next) this.render();
+    if (location.hash === next) await this.render();
     else location.hash = next;
   }
 
@@ -182,7 +213,7 @@ class Controller {
     }
   }
 
-  handleClick(event) {
+  async handleClick(event) {
     const action = event.target.closest("[data-action]");
     if (!action) return;
     const name = action.dataset.action;
@@ -193,70 +224,74 @@ class Controller {
       nav.classList.toggle("nav-open", !expanded);
     }
     if (name === "logout") {
-      this.model.logout();
-      this.go("home", "You’ve signed out. See you next time.");
+      try {
+        await this.model.logout();
+        await this.go("home", "You’ve signed out. See you next time.");
+      } catch (error) {
+        this.notify(error.message);
+      }
     }
     if (name === "favorite") {
       event.preventDefault();
       try {
-        const added = this.model.toggleFavorite(action.dataset.id);
-        this.render();
+        const added = await this.model.toggleFavorite(action.dataset.id);
+        await this.render();
         this.flash = added ? "Added to your favorites." : "Removed from your favorites.";
         const toast = this.root.querySelector(".toast");
         toast.textContent = this.flash;
         toast.classList.add("toast-visible");
       } catch (error) {
-        this.go("login", error.message);
+        await this.go("login", error.message);
       }
     }
     if (name === "clear-filters") {
       this.filters = { location: "", region: "", maxPrice: "10000", guests: "" };
-      this.render();
+      await this.render();
     }
     if (name === "cancel-booking") {
       try {
-        this.model.cancelReservation(action.dataset.id);
-        this.go("bookings", "Your pending request was cancelled.");
+        await this.model.cancelReservation(action.dataset.id);
+        await this.go("bookings", "Your pending request was cancelled.");
       } catch (error) {
         this.notify(error.message);
       }
     }
     if (name === "delete-booking" && window.confirm("Permanently delete this booking? This cannot be undone.")) {
       try {
-        this.model.deleteReservation(action.dataset.id);
-        this.go("bookings", "Booking deleted.");
+        await this.model.deleteReservation(action.dataset.id);
+        await this.go("bookings", "Booking deleted.");
       } catch (error) {
         this.notify(error.message);
       }
     }
     if (name === "delete-all-bookings" && window.confirm(`Permanently delete all ${action.dataset.count} of your bookings? This cannot be undone.`)) {
       try {
-        const deletedCount = this.model.deleteAllReservations();
-        this.go("bookings", `${deletedCount} ${deletedCount === 1 ? "booking" : "bookings"} deleted.`);
+        const deletedCount = await this.model.deleteAllReservations();
+        await this.go("bookings", `${deletedCount} ${deletedCount === 1 ? "booking" : "bookings"} deleted.`);
       } catch (error) {
         this.notify(error.message);
       }
     }
     if (name === "delete-lodge" && window.confirm("Delete this lodge listing? Existing bookings will remain in booking history.")) {
       try {
-        this.model.deleteLodge(action.dataset.id);
-        this.go("admin/lodges", "Lodge listing deleted.");
+        await this.model.deleteLodge(action.dataset.id);
+        await this.go("admin/lodges", "Lodge listing deleted.");
       } catch (error) {
         this.notify(error.message);
       }
     }
     if (name === "booking-status") {
       try {
-        this.model.updateReservationStatus(action.dataset.id, action.dataset.status);
-        this.go("admin/bookings", `Booking ${action.dataset.status}.`);
+        await this.model.updateReservationStatus(action.dataset.id, action.dataset.status);
+        await this.go("admin/bookings", `Booking ${action.dataset.status}.`);
       } catch (error) {
         this.notify(error.message);
       }
     }
     if (name === "remove-location" && window.confirm("Remove this lodge’s address and map coordinates?")) {
       try {
-        this.model.removeLodgeLocation(action.dataset.id);
-        this.go("admin/locations", "Lodge location removed.");
+        await this.model.removeLodgeLocation(action.dataset.id);
+        await this.go("admin/locations", "Lodge location removed.");
       } catch (error) {
         this.notify(error.message);
       }
@@ -272,7 +307,7 @@ class Controller {
       switch (form.dataset.form) {
         case "search": {
           this.filters = { location: values.location || "", region: "", maxPrice: "10000", guests: values.guests || "" };
-          this.go("explore");
+          await this.go("explore");
           break;
         }
         case "filters":
@@ -282,23 +317,23 @@ class Controller {
             maxPrice: values.maxPrice || "10000",
             guests: values.guests || ""
           };
-          this.render();
+          await this.render();
           break;
         case "login":
           await this.model.login(values);
-          this.go(this.model.getCurrentUser().role === "admin" ? "admin" : "dashboard", "Welcome back!");
+          await this.go(this.model.getCurrentUser().role === "admin" ? "admin" : "dashboard", "Welcome back!");
           break;
         case "signup":
           await this.model.register(values);
-          this.go("dashboard", "Your LodgeFinder account is ready.");
+          await this.go("dashboard", "Your LodgeFinder account is ready.");
           break;
         case "profile":
-          this.model.updateProfile(values);
-          this.go("profile", "Your details have been saved.");
+          await this.model.updateProfile(values);
+          await this.go("profile", "Your details have been saved.");
           break;
         case "reservation": {
-          const reservation = this.model.createReservation(values);
-          this.go("bookings", `Booking request sent for ${reservation.lodge.name}.`);
+          const reservation = await this.model.createReservation(values);
+          await this.go("bookings", `Booking request sent for ${reservation.lodge.name}.`);
           break;
         }
         case "admin-lodge": {
@@ -307,18 +342,18 @@ class Controller {
           delete values.photo;
           const lodgeId = values.id;
           delete values.id;
-          if (lodgeId) this.model.updateLodge(lodgeId, values);
-          else this.model.addLodge(values);
-          this.go("admin/lodges", lodgeId ? "Lodge changes saved." : "Lodge listing added.");
+          if (lodgeId) await this.model.updateLodge(lodgeId, values);
+          else await this.model.addLodge(values);
+          await this.go("admin/lodges", lodgeId ? "Lodge changes saved." : "Lodge listing added.");
           break;
         }
         case "lodge-availability":
-          this.model.updateLodgeAvailability(values.id, values.status);
-          this.go("admin/lodges", "Lodge availability updated.");
+          await this.model.updateLodgeAvailability(values.id, values.status);
+          await this.go("admin/lodges", "Lodge availability updated.");
           break;
         case "admin-location":
-          this.model.updateLodgeLocation(values.id, values);
-          this.go("admin/locations", "Lodge location updated.");
+          await this.model.updateLodgeLocation(values.id, values);
+          await this.go("admin/locations", "Lodge location updated.");
           break;
         default:
           break;
@@ -358,4 +393,5 @@ class Controller {
 
 const app = document.querySelector("#app");
 const model = new Model();
-new Controller(app, model);
+const controller = new Controller(app, model);
+controller.init();
