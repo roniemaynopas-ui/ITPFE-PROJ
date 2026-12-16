@@ -2,7 +2,7 @@ import { db } from "./db/connection.js";
 import {
   collection, getDocs, addDoc, doc, setDoc, deleteDoc, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
-Halimbawa ng pagbasa at pagsulat (CRUD):
+//Halimbawa ng pagbasa at pagsulat (CRUD):
 // basahin lahat ng lodges
 export async function getLodgesFromDb() {
   const snap = await getDocs(collection(db, "lodges"));
