@@ -136,15 +136,9 @@ class Controller {
           <nav class="main-nav" aria-label="Main navigation">
             ${navItems.map(([path, label, name]) => `<a class="${route.name === name ? "active" : ""}" href="#/${path}">${label}</a>`).join("")}
           </nav>
-<div class="header-account">
-            ${user ? `<a class="account-link ${route.name === "profile" ? "active" : ""}" href="#/profile"><span class="account-avatar">${View.escape(user.name.charAt(0).toUpperCase())}</span><span>${View.escape(user.name.split(" ")[0])}</span></a><button class="button button-quiet header-logout" type="button" data-action="logout">Log out</button>
-                <div class="user-menu" data-action="toggle-admin-menu">
-                   <div></div><div></div><div></div>
-                </div>
-                <nav class="admin-menu-dropdown">
-                  ${navItems.map(([path, label, name]) => `<a class="${route.name === name ? "active" : ""}" href="#/${path}">${label}</a>`).join("")}
-                </nav>` : `<a class="login-link" href="#/login">Log in</a><a class="button button-primary header-signup" href="#/signup">Sign up</a>`}
-           </div>
+          <div class="header-account">
+            ${user ? `<a class="account-link ${route.name === "profile" ? "active" : ""}" href="#/profile"><span class="account-avatar">${View.escape(user.name.charAt(0).toUpperCase())}</span><span>${View.escape(user.name.split(" ")[0])}</span></a><button class="button button-quiet header-logout" type="button" data-action="logout">Log out</button>` : `<a class="login-link" href="#/login">Log in</a><a class="button button-primary header-signup" href="#/signup">Sign up</a>`}
+          </div>
         </div>
       </header>
       <main id="page" class="page-container"></main>
@@ -263,11 +257,6 @@ class Controller {
       } catch (error) {
         await this.go("login", error.message);
       }
-    }
-    if (name === "toggle-admin-menu") {
-      event.preventDefault();
-      const menu = this.root.querySelector(".admin-menu-dropdown");
-      menu.style.display = menu.style.display === "none" ? "block" : "none";
     }
     if (name === "toggle-password") {
       event.preventDefault();
