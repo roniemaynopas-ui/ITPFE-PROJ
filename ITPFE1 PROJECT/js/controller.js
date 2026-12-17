@@ -78,7 +78,7 @@ class Controller {
     if (user?.role === "admin") {
       return [
         ["admin", "Admin Dashboard", "admin-dashboard"],
-        ["admin/lodges", "Manage Lodges", "admin-lodges"],
+        ["admin/lodges", "All Lodges", "admin-lodges"],
         ["admin/locations", "Manage Locations", "admin-locations"],
         ["admin/bookings", "Manage Bookings", "admin-bookings"],
         ["profile", "Admin Profile", "profile"]
@@ -136,9 +136,15 @@ class Controller {
           <nav class="main-nav" aria-label="Main navigation">
             ${navItems.map(([path, label, name]) => `<a class="${route.name === name ? "active" : ""}" href="#/${path}">${label}</a>`).join("")}
           </nav>
-          <div class="header-account">
-            ${user ? `<a class="account-link ${route.name === "profile" ? "active" : ""}" href="#/profile"><span class="account-avatar">${View.escape(user.name.charAt(0).toUpperCase())}</span><span>${View.escape(user.name.split(" ")[0])}</span></a><button class="button button-quiet header-logout" type="button" data-action="logout">Log out</button>` : `<a class="login-link" href="#/login">Log in</a><a class="button button-primary header-signup" href="#/signup">Sign up</a>`}
-          </div>
+<div class="header-account">
+            ${user ? `<a class="account-link ${route.name === "profile" ? "active" : ""}" href="#/profile"><span class="account-avatar">${View.escape(user.name.charAt(0).toUpperCase())}</span><span>${View.escape(user.name.split(" ")[0])}</span></a><button class="button button-quiet header-logout" type="button" data-action="logout">Log out</button>
+                <div class="user-menu" data-action="toggle-admin-menu">
+                   <div></div><div></div><div></div>
+                </div>
+                <nav class="admin-menu-dropdown">
+                  ${navItems.map(([path, label, name]) => `<a class="${route.name === name ? "active" : ""}" href="#/${path}">${label}</a>`).join("")}
+                </nav>` : `<a class="login-link" href="#/login">Log in</a><a class="button button-primary header-signup" href="#/signup">Sign up</a>`}
+           </div>
         </div>
       </header>
       <main id="page" class="page-container"></main>
@@ -175,11 +181,20 @@ class Controller {
       if (route.name === "profile") data = { user, reservations: user?.role === "guest" ? await this.model.getReservations() : [] };
       if (route.name === "admin-dashboard") data = { user, summary: await this.model.getAdminSummary() };
       if (route.name === "admin-lodges") {
-        const editId = new URLSearchParams(location.hash.split("?")[1] || "").get("edit");
-        data = { lodges, editing: editId ? await this.model.getLodge(editId, { includeUnavailable: true }) : null };
+        const params = new URLSearchParams(location.hash.split("?")[1] || "");
+        const status = params.get("status");
+        const editId = params.get("edit");
+        const filteredLodges = status ? lodges.filter(l => l.status === status) : lodges;
+        data = { lodges: filteredLodges, filterStatus: status, editing: editId ? await this.model.getLodge(editId, { includeUnavailable: true }) : null };
       }
       if (route.name === "admin-locations") data = { lodges };
-      if (route.name === "admin-bookings") data = { bookings: await this.model.getAllReservations() };
+      if (route.name === "admin-bookings") {
+        const params = new URLSearchParams(location.hash.split("?")[1] || "");
+        const status = params.get("status");
+        const allBookings = await this.model.getAllReservations();
+        const filteredBookings = status ? allBookings.filter(b => b.status === status) : allBookings;
+        data = { bookings: filteredBookings };
+      }
     } catch (error) {
       loadError = error.message;
       this.notify(error.message);
@@ -248,6 +263,11 @@ class Controller {
       } catch (error) {
         await this.go("login", error.message);
       }
+    }
+    if (name === "toggle-admin-menu") {
+      event.preventDefault();
+      const menu = this.root.querySelector(".admin-menu-dropdown");
+      menu.style.display = menu.style.display === "none" ? "block" : "none";
     }
     if (name === "toggle-password") {
       event.preventDefault();

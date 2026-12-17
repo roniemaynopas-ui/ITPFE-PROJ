@@ -4,12 +4,12 @@ export default class AdminDashboardView extends View {
   template({ user, summary }) {
     const metrics = [
       ["Total lodges", summary.lodges, "⌂", "#/admin/lodges"],
-      ["Available lodges", summary.availableLodges, "✓", "#/admin/lodges"],
-      ["Unavailable lodges", summary.unavailableLodges, "—", "#/admin/lodges"],
+      ["Available lodges", summary.availableLodges, "✓", "#/admin/lodges?status=available"],
+      ["Unavailable lodges", summary.unavailableLodges, "—", "#/admin/lodges?status=unavailable"],
       ["Booking requests", summary.bookings, "▤", "#/admin/bookings"],
-      ["Pending", summary.pendingBookings, "◷", "#/admin/bookings"],
-      ["Approved", summary.approvedBookings, "✓", "#/admin/bookings"],
-      ["Rejected", summary.rejectedBookings, "×", "#/admin/bookings"]
+      ["Pending", summary.pendingBookings, "◷", "#/admin/bookings?status=pending"],
+      ["Approved", summary.approvedBookings, "✓", "#/admin/bookings?status=approved"],
+      ["Rejected", summary.rejectedBookings, "×", "#/admin/bookings?status=rejected"]
     ];
     return `
       <section class="page-intro admin-page-intro"><div><span class="eyebrow">LODGEFINDER ADMINISTRATION</span><h1>Welcome, ${View.escape(user.name.split(" ")[0])}.</h1><p>Manage stays, locations, and guest booking requests.</p></div><span class="role-pill">ADMIN</span></section>

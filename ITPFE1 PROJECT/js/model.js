@@ -136,14 +136,16 @@ export default class Model {
     return this.requireRole("guest");
   }
 
-  async getLodges({ includeUnavailable = false } = {}) {
+  async getLodges({ includeUnavailable = false, status = null } = {}) {
     if (includeUnavailable) this.requireAdmin();
     let query = supabase
       .from("lodges")
       .select("*")
       .order("created_at", { ascending: true });
 
-    if (!includeUnavailable) {
+    if (status) {
+      query = query.eq("status", status);
+    } else if (!includeUnavailable) {
       query = query.eq("status", "available");
     }
 

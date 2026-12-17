@@ -30,10 +30,11 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
 .brand { display: inline-flex; gap: 9px; align-items: center; font-size: 19px; font-weight: 800; letter-spacing: -.8px; color: var(--navy); white-space: nowrap; }
 .brand > span:last-child > span { color: var(--blue); }
 .brand-mark { width: 31px; height: 31px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: var(--blue); font-family: "DM Sans",sans-serif; font-size: 21px; line-height: 1; }
-.main-nav { display: flex; gap: 33px; height: 100%; align-items: center; margin-left: auto; margin-right: 55px; }
-.main-nav a, .login-link { color: #65748a; font-size: 14px; font-weight: 600; transition: color .18s ease; }
-.main-nav a:hover, .main-nav a.active, .login-link:hover { color: var(--blue); }
-.header-account { display: flex; align-items: center; gap: 21px; }
+.main-nav { display: none; }
+.user-menu { display: flex; flex-direction: column; gap: 4px; cursor: pointer; padding: 5px; margin-right: 5px; }
+.user-menu div { width: 22px; height: 3px; background-color: var(--blue); border-radius: 2px; }
+.header-account { display: flex; align-items: center; gap: 21px; position: relative; margin-left: auto; }
+@media (max-width: 650px) { .user-menu { display: flex; } }
 .header-signup { min-height: 41px !important; padding: 0 19px !important; }
 .account-link { display: flex; align-items: center; gap: 9px; font-weight: 600; color: var(--navy); }
 .account-avatar, .host-avatar, .profile-avatar { display: grid; place-items: center; border-radius: 50%; color: #fff; background: #87a7e8; font-weight: 700; }
@@ -455,4 +456,47 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
   .role-record > img { flex-basis: 65px; width: 65px; height: 61px; }
   .role-record-side { align-items: end; }
   .role-record-side .button { font-size: 9px; padding: 0 7px; }
+}
+
+.admin-menu-dropdown { 
+  display: none; 
+  position: absolute; 
+  top: 50px; 
+  right: 0; 
+  background: white; 
+  border: 1px solid var(--line); 
+  border-radius: 8px; 
+  padding: 10px; 
+  z-index: 100; 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: opacity 0.2s ease;
+}
+.admin-menu-dropdown a { 
+  display: block; 
+  padding: 10px 15px; 
+  color: var(--navy); 
+  border-radius: 5px;
+  transition: background-color 0.2s ease;
+}
+.admin-menu-dropdown a:hover { 
+  background-color: var(--pale); 
+  color: var(--blue);
+}
+
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(36, 116, 79, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(36, 116, 79, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(36, 116, 79, 0); }
+}
+
+.status-available {
+  animation: pulse-green 2s infinite;
+}
+
+.metric-card:active {
+  transform: scale(0.98);
+}
+
+.button:active {
+  transform: scale(0.96);
 }
