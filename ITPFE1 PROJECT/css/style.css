@@ -25,12 +25,14 @@ button { color: inherit; }
 img { display: block; max-width: 100%; }
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
-.site-header { position: sticky; z-index: 20; top: 0; height: 78px; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(226,233,242,.85); backdrop-filter: blur(14px); }
+.site-header { position: sticky; z-index: 1100; top: 0; height: 78px; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(226,233,242,.85); backdrop-filter: blur(14px); }
 .header-inner, .footer-inner { width: min(1190px, calc(100% - 56px)); height: 100%; margin: auto; display: flex; align-items: center; }
 .brand { display: inline-flex; gap: 9px; align-items: center; font-size: 19px; font-weight: 800; letter-spacing: -.8px; color: var(--navy); white-space: nowrap; }
 .brand > span:last-child > span { color: var(--blue); }
 .brand-mark { width: 31px; height: 31px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: var(--blue); font-family: "DM Sans",sans-serif; font-size: 21px; line-height: 1; }
-.main-nav { display: none; }
+.main-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.main-nav a { padding: 10px 12px; border-radius: 8px; color: #64748b; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .18s ease, color .18s ease; }
+.main-nav a:hover, .main-nav a.active { color: var(--blue); background: #eaf2ff; }
 .user-menu { display: flex; flex-direction: column; gap: 4px; cursor: pointer; padding: 5px; margin-right: 5px; }
 .user-menu div { width: 22px; height: 3px; background-color: var(--blue); border-radius: 2px; }
 .header-account { display: flex; align-items: center; gap: 21px; position: relative; margin-left: auto; }
@@ -151,6 +153,7 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
 .map-intro { margin-bottom: 25px; }
 .map-layout { display: grid; grid-template-columns: 1.8fr 1fr; width: min(1190px, calc(100% - 56px)); height: 560px; margin: 0 auto; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 9px 28px rgba(34,58,93,.06); }
 .map-canvas { min-width: 0; background: #e8edf1; }
+.map-canvas .leaflet-top.leaflet-left { top: auto; bottom: 12px; }
 .map-side { overflow: auto; background: #fff; }
 .map-side-heading { position: sticky; z-index: 2; top: 0; display: flex; gap: 5px; align-items: baseline; padding: 19px 18px 15px; border-bottom: 1px solid var(--line); background: #fff; color: #8a96a5; font-size: 12px; }
 .map-side-heading strong { color: var(--navy); font-size: 14px; }
@@ -204,6 +207,15 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
 .form-stack input, .form-stack select { width: 100%; min-height: 46px; padding: 0 13px; outline: none; border: 1px solid #e1e7ef; border-radius: 7px; color: var(--ink); background: #fff; font-size: 13px; }
 .form-stack input:focus, .form-stack select:focus { border-color: #87b0f3; box-shadow: 0 0 0 3px #edf4ff; }
 .form-stack input:disabled { color: #929eac; background: #f8fafc; }
+.password-form-field { display: flex; flex-direction: column; gap: 8px; color: #43536a; font-size: 12px; font-weight: 700; }
+.password-field { position: relative; display: block; width: 100%; }
+.password-field input { padding-right: 48px; }
+.password-toggle { position: absolute; top: 50%; right: 7px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; transform: translateY(-50%); border: 0; border-radius: 6px; color: #77869a; background: transparent; cursor: pointer; }
+.password-toggle:hover { color: var(--blue); background: #f1f6ff; }
+.password-toggle:focus-visible { outline: 2px solid #87b0f3; outline-offset: 1px; }
+.password-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.password-toggle .icon-eye-off, .password-toggle[aria-pressed="true"] .icon-eye { display: none; }
+.password-toggle[aria-pressed="true"] .icon-eye-off { display: block; }
 .reservation-form { margin-top: 25px; }
 .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .cost-card { margin: 2px 0; padding: 17px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -256,6 +268,10 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
 .toast-visible { opacity: 1; transform: translateY(0); }
 
 @media (max-width: 900px) {
+  .mobile-menu-toggle { display: block; width: 36px; height: 36px; margin-left: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 17px; cursor: pointer; }
+  .main-nav { position: absolute; top: 100%; right: 0; left: 0; display: none; height: auto; flex-direction: column; align-items: stretch; gap: 2px; margin: 0; padding: 8px 18px; border-bottom: 1px solid var(--line); background: #fff; box-shadow: 0 12px 20px rgba(20,42,66,.07); }
+  .main-nav.nav-open { display: flex; }
+  .main-nav a { padding: 12px; }
   .hero { grid-template-columns: .95fr 1fr; gap: 20px; }
   .hero-search { grid-template-columns: 1fr 1fr; width: 100%; gap: 9px; }
   .hero-search .search-location { grid-column: span 2; }
@@ -282,10 +298,6 @@ h1, h2, h3, .brand { font-family: "Manrope", sans-serif; }
   .header-account { margin-left: auto; gap: 10px; }
   .account-link > span:last-child, .login-link { display: none; }
   .header-signup { min-height: 37px !important; padding: 0 13px !important; font-size: 12px; }
-  .mobile-menu-toggle { display: block; order: 2; width: 36px; height: 36px; margin-left: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 17px; cursor: pointer; }
-  .main-nav { position: absolute; top: 66px; right: 0; left: 0; display: none; height: auto; flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 8px 18px; border-bottom: 1px solid var(--line); background: #fff; box-shadow: 0 12px 20px rgba(20,42,66,.07); }
-  .main-nav.nav-open { display: flex; }
-  .main-nav a { padding: 12px 5px; }
   .hero { display: flex; flex-direction: column; align-items: stretch; gap: 26px; width: calc(100% - 36px); margin-top: 24px; }
   .hero-copy { padding: 0; }
   .hero h1 { margin: 17px 0 11px; font-size: 45px; letter-spacing: -2.6px; }

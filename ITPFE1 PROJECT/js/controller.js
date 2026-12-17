@@ -134,7 +134,10 @@ class Controller {
           <a class="brand" href="#/" aria-label="LodgeFinder home"><span class="brand-mark">⌂</span><span>Lodge<span>Finder</span></span></a>
           <button class="mobile-menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-action="menu">☰</button>
           <nav class="main-nav" aria-label="Main navigation">
-            ${navItems.map(([path, label, name]) => `<a class="${route.name === name ? "active" : ""}" href="#/${path}">${label}</a>`).join("")}
+            ${navItems.map(([path, label, name]) => {
+              const isActive = route.name === name || (name === "home" && route.name === "dashboard");
+              return `<a class="${isActive ? "active" : ""}"${isActive ? ' aria-current="page"' : ""} href="#/${path}">${label}</a>`;
+            }).join("")}
           </nav>
           <div class="header-account">
             ${user ? `<a class="account-link ${route.name === "profile" ? "active" : ""}" href="#/profile"><span class="account-avatar">${View.escape(user.name.charAt(0).toUpperCase())}</span><span>${View.escape(user.name.split(" ")[0])}</span></a><button class="button button-quiet header-logout" type="button" data-action="logout">Log out</button>` : `<a class="login-link" href="#/login">Log in</a><a class="button button-primary header-signup" href="#/signup">Sign up</a>`}
@@ -264,10 +267,12 @@ class Controller {
       const input = form.querySelector("input[name='password']");
       if (input.type === "password") {
         input.type = "text";
-        action.textContent = "Hide password";
+        action.setAttribute("aria-label", "Hide password");
+        action.setAttribute("aria-pressed", "true");
       } else {
         input.type = "password";
-        action.textContent = "Show password";
+        action.setAttribute("aria-label", "Show password");
+        action.setAttribute("aria-pressed", "false");
       }
     }
     if (name === "clear-filters") {
