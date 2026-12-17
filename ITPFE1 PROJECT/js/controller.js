@@ -74,6 +74,26 @@ class Controller {
     };
   }
 
+  getNavItems(user) {
+    if (user?.role === "admin") {
+      return [
+        ["admin", "Admin Dashboard", "admin-dashboard"],
+        ["admin/lodges", "Manage Lodges", "admin-lodges"],
+        ["admin/locations", "Manage Locations", "admin-locations"],
+        ["admin/bookings", "Manage Bookings", "admin-bookings"],
+        ["profile", "Admin Profile", "profile"]
+      ];
+    }
+    return [
+      ["dashboard", "Home", "home"],
+      ["explore", "Explore Lodges", "explore"],
+      ["map", "Map", "map"],
+      ["favorites", "Favorites", "favorites"],
+      ["bookings", "Bookings", "bookings"],
+      ["profile", "Profile", "profile"]
+    ];
+  }
+
   async render() {
     const seq = ++this.renderSeq;
     const route = this.currentRoute();
@@ -107,22 +127,7 @@ class Controller {
       this.flash = error.message;
     }
     if (seq !== this.renderSeq) return;
-    const guestNavItems = [
-      ["dashboard", "Home", "home"],
-      ["explore", "Explore Lodges", "explore"],
-      ["map", "Map", "map"],
-      ["favorites", "Favorites", "favorites"],
-      ["bookings", "Bookings", "bookings"],
-      ["profile", "Profile", "profile"]
-    ];
-    const adminNavItems = [
-      ["admin", "Admin Dashboard", "admin-dashboard"],
-      ["admin/lodges", "Manage Lodges", "admin-lodges"],
-      ["admin/locations", "Manage Locations", "admin-locations"],
-      ["admin/bookings", "Manage Bookings", "admin-bookings"],
-      ["profile", "Admin Profile", "profile"]
-    ];
-    const navItems = user?.role === "admin" ? adminNavItems : guestNavItems;
+    const navItems = this.getNavItems(user);
     this.root.innerHTML = `
       <header class="site-header">
         <div class="header-inner">
@@ -242,6 +247,18 @@ class Controller {
         toast.classList.add("toast-visible");
       } catch (error) {
         await this.go("login", error.message);
+      }
+    }
+    if (name === "toggle-password") {
+      event.preventDefault();
+      const form = action.closest("form");
+      const input = form.querySelector("input[name='password']");
+      if (input.type === "password") {
+        input.type = "text";
+        action.textContent = "Hide password";
+      } else {
+        input.type = "password";
+        action.textContent = "Show password";
       }
     }
     if (name === "clear-filters") {

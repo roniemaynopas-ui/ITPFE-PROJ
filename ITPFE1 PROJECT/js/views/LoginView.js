@@ -10,6 +10,7 @@ export default class LoginView extends View {
           <form data-form="login" class="form-stack">
             <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Enter your password"></label>
+            <button type="button" class="button-quiet" style="font-size: 0.8rem; margin-bottom: 1rem; cursor: pointer;" data-action="toggle-password">Show password</button>
             <button class="button button-primary button-full" type="submit">Sign in <span>→</span></button>
             <p class="form-message" aria-live="polite"></p>
           </form>
